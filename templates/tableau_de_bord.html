@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block titre %}Tableau de bord{% endblock %}
+{% block contenu %}
+<div class="container">
+  <div class="titre-page d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div><h1>Bonjour {{ g.user['nom'].split(' ')[0] }}</h1><p>Voici le résumé de votre suivi.</p></div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a class="btn btn-hc" href="{{ url_for('cycles') }}#nouveau"><i class="bi bi-plus-lg"></i> Ajouter des règles</a>
+      <a class="btn btn-hc-outline" href="{{ url_for('symptomes') }}#nouveau"><i class="bi bi-plus-lg"></i> Ajouter un symptôme</a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Anneau de progression du cycle -->
+    <div class="col-lg-5">
+      <div class="carte h-100 text-center">
+        <h2 class="h5 mb-3">Cycle en cours</h2>
+        {% if jour_cycle and jour_cycle < 100 %}
+        {% set R = 70 %}{% set C = 439.8 %}
+        <div class="anneau" role="img" aria-label="Jour {{ jour_cycle }} d'un cycle estimé à {{ longueur }} jours">
+          <svg viewBox="0 0 180 180" width="190" height="190">
+            <defs><linearGradient id="gradAnneau" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D98BA8"/><stop offset="1" stop-color="#A77B9B"/></linearGradient></defs>
+            <circle cx="90" cy="90" r="{{ R }}" fill="none" stroke="#E9DCE5" stroke-width="14"/>
+            <circle class="anneau-trait" cx="90" cy="90" r="{{ R }}" fill="none" stroke="url(#gradAnneau)" stroke-width="14" stroke-linecap="round"
+                    transform="rotate(-90 90 90)" stroke-dasharray="{{ C }}" style="--cible:{{ (C * (1 - progression)) | round(1) }}"/>
+          </svg>
+          <div class="anneau-centre"><span class="chiffre">{{ jour_cycle }}</span><span class="etiquette">jour sur {{ longueur }}{% if not analyse.moy_cycle %} (estimé){% endif %}</span></div>
+        </div>
+        {% if phase %}
+        <div class="phase mt-3"><span class="pastille me-2" style="width:38px;height:38px;font-size:1.1rem"><i class="bi {{ phase.icone }}"></i></span><strong>{{ phase.titre }}</strong></div>
+        <p class="small mt-2 mb-0" style="color:#6b5f6e">{{ phase.texte }}</p>
+        <p class="small mt-2 mb-0 text-muted">Phase estimée à titre indicatif.</p>
+        {% else %}
+        <p class="mt-3 mb-0">Le cycle estimé est terminé. Pensez à enregistrer vos nouvelles règles.</p>
+        {% endif %}
+        {% else %}
+        <div class="vide-etat"><i class="bi bi-calendar-plus"></i><p class="mb-3">Enregistrez vos dernières règles pour suivre l'avancement de votre cycle.</p>
+        <a class="btn btn-hc btn-sm" href="{{ url_for('cycles') }}#nouveau">Enregistrer mes règles</a></div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="row g-4">
+        <div class="col-12">
+          <div class="carte carte-prediction">
+            <div class="d-flex align-items-center gap-2 mb-2"><i class="bi bi-calendar-heart fs-4"></i><h2 class="h4 mb-0" style="color:#fff">Prochaines règles estimées</h2></div>
+            {% set p = analyse.prediction %}
+            {% if p %}
+              <div class="chiffre" style="color:#fff;font-size:2.4rem">{{ p.debut | date_fr }}</div>
+              <p class="mb-2 mt-1">
+                {% if p.jours > 1 %}Dans {{ p.jours }} jours.
+                {% elif p.jours == 1 %}Demain.
+                {% elif p.jours == 0 %}Aujourd'hui.
+                {% else %}Estimation dépassée de {{ -p.jours }} jour{{ 's' if p.jours < -1 }}.{% endif %}
+              </p>
+              <small>Période estimée du {{ p.debut | date_fr }} au {{ p.fin | date_fr }}.
+              {% if p.par_defaut %}<br>Basée sur un cycle moyen de 28 jours : ajoutez d'autres cycles pour l'affiner.{% endif %}</small>
+            {% else %}
+              <p class="mb-0">Aucune estimation pour le moment : elle apparaîtra dès votre premier cycle enregistré.</p>
+            {% endif %}
+          </div>
+        </div>
+        <div class="col-6 col-md-4"><div class="carte stat"><i class="bi bi-arrow-repeat"></i><div class="chiffre">{{ analyse.moy_cycle or '—' }}</div><div class="etiquette">Cycle moyen (jours)</div></div></div>
+        <div class="col-6 col-md-4"><div class="carte stat"><i class="bi bi-droplet"></i><div class="chiffre">{{ analyse.moy_duree or '—' }}</div><div class="etiquette">Règles (jours)</div></div></div>
+        <div class="col-12 col-md-4"><div class="carte stat"><i class="bi bi-journal-check"></i><div class="chiffre">{{ analyse.lignes | length }}</div><div class="etiquette">Cycles enregistrés</div></div></div>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="carte h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h4 mb-0">Derniers symptômes</h2><a href="{{ url_for('symptomes') }}">Tout voir</a></div>
+        {% if symptomes %}
+        <div class="table-responsive"><table class="table"><thead><tr><th>Date</th><th>Symptôme</th><th>Intensité</th></tr></thead><tbody>
+          {% for s in symptomes %}<tr><td>{{ s['dateSymptome'] | date_fr }}</td><td>{{ s['nom'] }}</td><td><span class="badge-int int-{{ s['intensite'] }}">{{ s['intensite'] }}</span></td></tr>{% endfor %}
+        </tbody></table></div>
+        {% else %}<div class="vide-etat"><i class="bi bi-heart-pulse"></i><p class="mb-3">Aucun symptôme enregistré pour le moment.</p><a class="btn btn-hc-outline btn-sm" href="{{ url_for('symptomes') }}#nouveau">Ajouter un symptôme</a></div>{% endif %}
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="carte h-100">
+        <h2 class="h4">Dernier cycle</h2>
+        {% if dernier %}
+          <p class="mb-1"><strong>Début :</strong> {{ dernier['dateDebut'] | date_fr }}</p>
+          <p class="mb-1"><strong>Fin :</strong> {{ dernier['dateFin'] | date_fr if dernier['dateFin'] else 'non renseignée' }}</p>
+          <p><strong>Durée des règles :</strong> {{ dernier['duree'] ~ ' jours' if dernier['duree'] else '—' }}</p>
+          <a class="btn btn-hc-outline btn-sm" href="{{ url_for('modifier_cycle', id_cycle=dernier['idCycle']) }}">Compléter ou modifier</a>
+        {% else %}<p class="mb-0">Aucun cycle enregistré.</p>{% endif %}
+        <hr>
+        <p class="mb-0"><i class="bi bi-heart-pulse"></i> <strong>{{ nb_symptomes }}</strong> symptôme{{ 's' if nb_symptomes > 1 }} enregistré{{ 's' if nb_symptomes > 1 }}.</p>
+      </div>
+    </div>
+  </div>
+  <div class="avertissement mt-4"><i class="bi bi-info-circle"></i> Ces estimations sont indicatives et ne remplacent pas un avis médical.</div>
+</div>
+{% endblock %}

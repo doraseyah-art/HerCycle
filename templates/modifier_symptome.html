@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block titre %}Modifier un symptôme{% endblock %}
+{% block contenu %}
+<div class="container">
+  <div class="carte carte-auth">
+    <h1 class="h2 mb-4">Modifier le symptôme</h1>
+    {% include '_erreurs.html' %}
+    <form method="post" novalidate>
+      {% include '_formulaire_symptome.html' %}
+      <div class="d-flex gap-2"><button class="btn btn-hc" type="submit">Enregistrer les modifications</button>
+        <a class="btn btn-hc-outline" href="{{ url_for('symptomes') }}">Annuler</a></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="mb-3"><label class="form-label" for="nom">Symptôme</label>
+  <input class="form-control" id="nom" name="nom" list="symptomes-courants" maxlength="60" value="{{ valeurs.get('nom','') }}" placeholder="Ex. : crampes, fatigue…" required>
+  <datalist id="symptomes-courants">{% for c in courants %}<option value="{{ c }}">{% endfor %}</datalist></div>
+<div class="row">
+  <div class="col-6 mb-3"><label class="form-label" for="intensite">Intensité</label>
+    <select class="form-select" id="intensite" name="intensite" required>
+      <option value="" disabled {{ 'selected' if not valeurs.get('intensite') }}>Choisir…</option>
+      {% for i in INTENSITES %}<option value="{{ i }}" {{ 'selected' if valeurs.get('intensite') == i }}>{{ i }}</option>{% endfor %}
+    </select></div>
+  <div class="col-6 mb-3"><label class="form-label" for="dateSymptome">Date</label>
+    <input class="form-control" type="date" id="dateSymptome" name="dateSymptome" max="{{ aujourdhui }}" value="{{ valeurs.get('dateSymptome', aujourdhui) }}" required></div>
+</div>
+<div class="mb-3"><label class="form-label" for="idCycle">Cycle associé <span class="text-muted fw-normal">(facultatif)</span></label>
+  <select class="form-select" id="idCycle" name="idCycle">
+    <option value="">Aucun</option>
+    {% for c in cycles %}<option value="{{ c['idCycle'] }}" {{ 'selected' if valeurs.get('idCycle')|string == c['idCycle']|string }}>Cycle du {{ c['dateDebut'] | date_fr }}</option>{% endfor %}
+  </select></div>
+<div class="mb-3"><label class="form-label" for="description">Description <span class="text-muted fw-normal">(facultatif)</span></label>
+  <textarea class="form-control" id="description" name="description" rows="2" maxlength="300">{{ valeurs.get('description','') }}</textarea></div>

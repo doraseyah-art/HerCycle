@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block titre %}Créer un compte{% endblock %}
+{% block contenu %}
+<div class="container">
+  <div class="carte carte-auth">
+    <div class="text-center mb-3"><img src="{{ url_for('static', filename='images/fleur.png') }}" alt="" width="64" height="64"></div>
+    <h1 class="h2 text-center mb-4">Créer mon compte</h1>
+    {% include '_erreurs.html' %}
+    <form method="post" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3"><label class="form-label" for="nom">Nom complet</label>
+        <input class="form-control" id="nom" name="nom" value="{{ valeurs.get('nom','') }}" required minlength="2" maxlength="60" autocomplete="name"></div>
+      <div class="mb-3"><label class="form-label" for="email">Adresse e-mail</label>
+        <input class="form-control" type="email" id="email" name="email" value="{{ valeurs.get('email','') }}" required autocomplete="email"></div>
+      <div class="mb-3"><label class="form-label" for="motDePasse">Mot de passe</label>
+        <div class="input-group"><input class="form-control" type="password" id="motDePasse" name="motDePasse" required minlength="8" autocomplete="new-password" aria-describedby="aideMdp">
+          <button class="btn btn-hc-outline" type="button" data-voir-mdp="motDePasse" aria-label="Afficher le mot de passe"><i class="bi bi-eye"></i></button></div>
+        <div class="form-text" id="aideMdp">Au moins 8 caractères, dont une lettre et un chiffre.</div></div>
+      <div class="mb-4"><label class="form-label" for="confirmation">Confirmer le mot de passe</label>
+        <input class="form-control" type="password" id="confirmation" name="confirmation" required autocomplete="new-password"></div>
+      <button class="btn btn-hc w-100" type="submit">Créer mon compte</button>
+    </form>
+    <p class="text-center mt-4 mb-0">Vous avez déjà un compte ? <a href="{{ url_for('connexion') }}">Se connecter</a></p>
+  </div>
+</div>
+{% endblock %}

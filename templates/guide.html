@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block titre %}Guide éducatif{% endblock %}
+{% block contenu %}
+<div class="container">
+  <div class="titre-page d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div><h1>Guide éducatif</h1><p>Des informations claires sur le cycle et la santé féminine.</p></div>
+    <a class="btn btn-hc" href="{{ url_for('quiz') }}"><i class="bi bi-patch-question"></i> Faire le quiz</a>
+  </div>
+  <div class="filtres mb-3">
+    <a class="btn btn-sm {{ 'btn-hc' if not categorie else 'btn-hc-outline' }}" href="{{ url_for('guide') }}">Tous</a>
+    {% for c in categories %}<a class="btn btn-sm {{ 'btn-hc' if categorie == c else 'btn-hc-outline' }}" href="{{ url_for('guide', categorie=c) }}">{{ c }}</a>{% endfor %}
+  </div>
+  <div class="row g-4">
+    {% for a in articles %}
+    <div class="col-md-6 col-lg-4">
+      <a class="text-decoration-none" href="{{ url_for('article', id_article=a['idArticle']) }}">
+        <div class="carte carte-lien">
+          <span class="cat mb-2">{{ a['categorie'] }}</span>
+          <h2 class="h4">{{ a['titre'] }}</h2>
+          <p class="mb-2" style="color:var(--fonce)">{{ (a['contenu'].split('\n\n')[0])[:150] }}{{ '…' if a['contenu'].split('\n\n')[0]|length > 150 }}</p>
+          <span style="color:var(--rose-fonce);font-weight:700">Lire l'article</span>
+        </div>
+      </a>
+    </div>
+    {% else %}<p>Aucun article dans cette catégorie.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

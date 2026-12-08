@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block titre %}À propos du projet{% endblock %}
+{% block contenu %}
+<div class="container">
+  <div class="titre-page"><h1>À propos du projet</h1><p>Un mini-projet universitaire de Génie logiciel.</p></div>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="carte h-100">
+        <h2 class="h3">HerCycle</h2>
+        <p>HerCycle est une application web destinée à faciliter le suivi du cycle menstruel et à sensibiliser les utilisatrices à la santé féminine. Elle a été conçue à partir d'un cahier des charges et d'un document de conception UML (cas d'utilisation, séquence et classes).</p>
+        <h3 class="h5 mt-4">Technologies utilisées</h3>
+        <p class="mb-0">HTML5, CSS3, JavaScript, Bootstrap 5, Python avec Flask, base de données SQLite et Chart.js, selon une architecture en trois couches : présentation, logique et données.</p>
+        <div class="avertissement mt-4">HerCycle est un outil d'information et de suivi personnel. Les estimations du cycle sont indicatives et l'application ne remplace pas un avis médical ni un diagnostic professionnel.</div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="carte h-100 text-center">
+        <img src="{{ url_for('static', filename='images/logo-isi.png') }}" alt="Logo de l'Institut Supérieur d'Informatique" class="logo-isi img-fluid mb-3">
+        <h3 class="h5">Institut Supérieur d'Informatique</h3>
+        <p class="mb-1"><strong>Réalisé par :</strong> Safe Kmema</p>
+        <p class="mb-1"><strong>Encadré par :</strong> Zakia Zouaghia</p>
+        <p class="mb-0"><strong>Année universitaire :</strong> 2026-2027</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

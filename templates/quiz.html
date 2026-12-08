@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block titre %}Quiz de sensibilisation{% endblock %}
+{% block contenu %}
+<div class="container">
+  <div class="titre-page"><h1>Quiz de sensibilisation</h1><p>Testez vos connaissances sur le cycle et la santé féminine.</p></div>
+  <div class="row"><div class="col-lg-8">
+    <div class="carte" id="quiz" aria-live="polite"></div>
+  </div></div>
+  <a class="d-inline-block mt-4" href="{{ url_for('guide') }}"><i class="bi bi-arrow-left"></i> Retour au guide</a>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/quiz.js') }}"></script>{% endblock %}

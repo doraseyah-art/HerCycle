@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block titre %}{{ art['titre'] }}{% endblock %}
+{% block contenu %}
+<div class="container">
+  <nav class="mt-4" aria-label="Fil d'Ariane"><a href="{{ url_for('guide') }}"><i class="bi bi-arrow-left"></i> Retour au guide</a></nav>
+  <div class="row"><div class="col-lg-9">
+    <article class="carte mt-3">
+      <span class="cat mb-2">{{ art['categorie'] }}</span>
+      <h1 class="mb-4">{{ art['titre'] }}</h1>
+      <div class="article-texte">
+      {% for type, valeur in art['contenu'] | paragraphes %}
+        {% if type == 'titre' %}<h2>{{ valeur }}</h2>
+        {% elif type == 'liste' %}<ul>{% for li in valeur %}<li>{{ li }}</li>{% endfor %}</ul>
+        {% else %}<p>{{ valeur }}</p>{% endif %}
+      {% endfor %}
+      </div>
+      <div class="avertissement mt-4 small">Cet article est fourni à titre informatif et éducatif. Il ne remplace pas l'avis d'un professionnel de santé.</div>
+    </article>
+  </div></div>
+  <h2 class="h4 mt-5 mb-3">À lire aussi</h2>
+  <div class="row g-4">
+    {% for a in autres %}<div class="col-md-4"><a class="text-decoration-none" href="{{ url_for('article', id_article=a['idArticle']) }}"><div class="carte carte-lien"><span class="cat mb-2">{{ a['categorie'] }}</span><h3 class="h5 mb-0">{{ a['titre'] }}</h3></div></a></div>{% endfor %}
+  </div>
+</div>
+{% endblock %}

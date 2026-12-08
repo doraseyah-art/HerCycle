@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block titre %}Suivi des symptômes{% endblock %}
+{% block contenu %}
+<div class="container">
+  <div class="titre-page"><h1>Suivi des symptômes</h1><p>Notez ce que vous ressentez et suivez son évolution.</p></div>
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="carte" id="nouveau">
+        <h2 class="h4 mb-3">Ajouter un symptôme</h2>
+        {% include '_erreurs.html' %}
+        <form method="post" novalidate>
+          {% include '_formulaire_symptome.html' %}
+          <button class="btn btn-hc w-100" type="submit">Enregistrer</button>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-8">
+      <div class="carte">
+        <div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+          <h2 class="h4 mb-0">Historique des symptômes</h2>
+          <form method="get" class="d-flex gap-2 align-items-center">
+            <label class="form-label mb-0" for="filtre">Intensité</label>
+            <select class="form-select form-select-sm" id="filtre" name="intensite" onchange="this.form.submit()">
+              <option value="">Toutes</option>
+              {% for i in INTENSITES %}<option value="{{ i }}" {{ 'selected' if filtre == i }}>{{ i }}</option>{% endfor %}
+            </select>
+          </form>
+        </div>
+        {% if liste %}
+        <div class="table-responsive"><table class="table">
+          <thead><tr><th>Date</th><th>Symptôme</th><th>Intensité</th><th>Détails</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+          {% for s in liste %}
+          <tr>
+            <td class="text-nowrap">{{ s['dateSymptome'] | date_fr }}</td>
+            <td>{{ s['nom'] }}</td>
+            <td><span class="badge-int int-{{ s['intensite'] }}">{{ s['intensite'] }}</span></td>
+            <td class="small">{{ s['description'] }}{% if s['debutCycle'] %}<div class="text-muted">Cycle du {{ s['debutCycle'] | date_fr }}</div>{% endif %}</td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-hc-outline btn-sm" href="{{ url_for('modifier_symptome', id_symptome=s['idSymptome']) }}" aria-label="Modifier ce symptôme"><i class="bi bi-pencil"></i></a>
+              <form class="d-inline" method="post" action="{{ url_for('supprimer_symptome', id_symptome=s['idSymptome']) }}" data-confirmer="Voulez-vous vraiment supprimer ce symptôme ?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-danger-doux btn-sm" type="submit" aria-label="Supprimer ce symptôme"><i class="bi bi-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+          </tbody></table></div>
+        <a class="btn btn-hc-outline btn-sm mt-3" href="{{ url_for('exporter', quoi='symptomes') }}"><i class="bi bi-download"></i> Exporter en CSV</a>
+        {% else %}
+        <p class="mb-0">{% if filtre %}Aucun symptôme d'intensité « {{ filtre | lower }} ».{% else %}Aucun symptôme enregistré pour le moment. Utilisez le formulaire pour ajouter le premier.{% endif %}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block titre %}Modifier un cycle{% endblock %}
+{% block contenu %}
+<div class="container">
+  <div class="carte carte-auth">
+    <h1 class="h2 mb-4">Modifier le cycle</h1>
+    {% include '_erreurs.html' %}
+    <form method="post" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3"><label class="form-label" for="dateDebut">Premier jour des règles</label>
+        <input class="form-control" type="date" id="dateDebut" name="dateDebut" max="{{ aujourdhui }}" value="{{ valeurs.get('dateDebut','') }}" required></div>
+      <div class="mb-4"><label class="form-label" for="dateFin">Dernier jour des règles <span class="text-muted fw-normal">(facultatif)</span></label>
+        <input class="form-control" type="date" id="dateFin" name="dateFin" max="{{ aujourdhui }}" value="{{ valeurs.get('dateFin','') }}"></div>
+      <div class="d-flex gap-2"><button class="btn btn-hc" type="submit">Enregistrer les modifications</button>
+        <a class="btn btn-hc-outline" href="{{ url_for('cycles') }}">Annuler</a></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

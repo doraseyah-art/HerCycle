@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block titre %}Suivi du cycle et santé féminine{% endblock %}
+{% block contenu %}
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center gy-4">
+      <div class="col-lg-6">
+        <h1>Mieux connaître votre cycle, en toute simplicité.</h1>
+        <p class="lead my-4">Notez vos règles et vos symptômes, visualisez votre calendrier et vos statistiques, et découvrez des informations claires sur la santé féminine.</p>
+        <div class="d-flex flex-wrap gap-2">
+          {% if g.user %}
+          <a class="btn btn-hc btn-lg" href="{{ url_for('tableau_de_bord') }}">Accéder à mon tableau de bord</a>
+          {% else %}
+          <a class="btn btn-hc btn-lg" href="{{ url_for('inscription') }}">Créer mon compte gratuit</a>
+          <a class="btn btn-hc-outline btn-lg" href="{{ url_for('connexion') }}">Se connecter</a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-6 text-center">
+        <img src="{{ url_for('static', filename='images/logo-hercycle.png') }}" alt="Logo HerCycle : une fleur d'hibiscus rose à l'aquarelle" class="img-fluid">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container atouts">
+  <div class="row g-0 carte p-0 overflow-hidden">
+    <div class="col-md-4 atout"><i class="bi bi-shield-lock"></i><div><strong>Données privées</strong><br><span>Chaque compte n'accède qu'à ses propres informations.</span></div></div>
+    <div class="col-md-4 atout"><i class="bi bi-bar-chart-line"></i><div><strong>Statistiques réelles</strong><br><span>Des graphiques calculés à partir de vos saisies.</span></div></div>
+    <div class="col-md-4 atout"><i class="bi bi-translate"></i><div><strong>100 % en français</strong><br><span>Interface, articles et quiz sont entièrement en français.</span></div></div>
+  </div>
+</section>
+
+<section class="container py-5">
+  <h2 class="text-center mb-2">Tout ce qu'il faut pour suivre votre cycle</h2>
+  <p class="text-center mb-5" style="color:var(--mauve)">Six fonctionnalités pensées pour être simples à utiliser au quotidien.</p>
+  <div class="row g-4">
+    {% for icone, titre, texte in [
+      ('bi-droplet-half','Suivi du cycle','Enregistrez la date de début et de fin de vos règles, modifiez-les et retrouvez tout votre historique.'),
+      ('bi-calendar3','Calendrier','Visualisez vos règles enregistrées, la prochaine période estimée et vos symptômes jour par jour.'),
+      ('bi-heart-pulse','Suivi des symptômes','Notez crampes, fatigue ou maux de tête avec leur intensité et suivez leur évolution.'),
+      ('bi-graph-up','Statistiques','Des graphiques construits à partir de vos données : durée des cycles, symptômes fréquents, etc.'),
+      ('bi-hourglass-split','Prochaines règles','Une estimation calculée à partir de la durée moyenne de vos cycles enregistrés.'),
+      ('bi-book','Guide éducatif','Phases du cycle, hormones, SOPK, endométriose : des articles clairs et un quiz de sensibilisation.')] %}
+    <div class="col-md-6 col-lg-4">
+      <div class="carte carte-lien">
+        <span class="pastille mb-3"><i class="bi {{ icone }}"></i></span>
+        <h3 class="h4">{{ titre }}</h3>
+        <p class="mb-0">{{ texte }}</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="container py-4">
+  <div class="row g-4 align-items-center">
+    <div class="col-lg-5"><h2>Comment ça marche ?</h2></div>
+    <div class="col-lg-7">
+      <ol class="list-unstyled mb-0">
+        <li class="d-flex gap-3 mb-3"><span class="pastille">1</span><div><strong>Créez votre compte</strong><br>Quelques secondes suffisent. Vos données restent privées.</div></li>
+        <li class="d-flex gap-3 mb-3"><span class="pastille">2</span><div><strong>Enregistrez vos règles et vos symptômes</strong><br>Quand vous le souhaitez, en quelques clics.</div></li>
+        <li class="d-flex gap-3"><span class="pastille">3</span><div><strong>Consultez vos estimations et vos statistiques</strong><br>Elles s'affinent à mesure que vous complétez votre historique.</div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="container py-4" style="max-width:860px">
+  <h2 class="text-center mb-4">Questions fréquentes</h2>
+  <div class="accordion" id="faq">
+    {% for q, r in [
+      ('Les estimations sont-elles fiables ?', "Elles sont indicatives : HerCycle calcule la durée moyenne de vos cycles enregistrés pour estimer vos prochaines règles. Plus vous enregistrez de cycles, plus l'estimation s'affine."),
+      ('HerCycle peut-il poser un diagnostic ?', "Non. HerCycle est un outil d'information et de suivi personnel. Seul un professionnel de santé peut poser un diagnostic."),
+      ('Mes données sont-elles protégées ?', "Votre mot de passe est haché et chaque compte n'accède qu'à ses propres données. Vous pouvez aussi exporter vos données ou supprimer votre compte à tout moment depuis votre profil."),
+      ('Que faire si mes cycles sont irréguliers ?', "Continuez à noter vos règles et vos symptômes : cet historique sera utile lors d'une consultation. Le guide éducatif indique aussi dans quels cas consulter.")] %}
+    <div class="accordion-item">
+      <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq{{ loop.index }}" aria-expanded="false">{{ q }}</button></h3>
+      <div id="faq{{ loop.index }}" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body">{{ r }}</div></div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="bandeau text-center">
+    <h2 class="mb-3">Apprenez à mieux comprendre votre corps</h2>
+    <p class="mb-4">Le guide éducatif est accessible à toutes, sans inscription.</p>
+    <a class="btn btn-light btn-lg" href="{{ url_for('guide') }}" style="color:var(--rose-fonce)">Découvrir le guide</a>
+  </div>
+  <div class="avertissement mt-4"><i class="bi bi-info-circle"></i> HerCycle est un outil d'information et de suivi personnel. Il ne pose aucun diagnostic et ne remplace pas l'avis d'un professionnel de santé.</div>
+</section>
+{% endblock %}

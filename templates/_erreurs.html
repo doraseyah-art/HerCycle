@@ -1,0 +1,6 @@
+{% if erreurs %}
+<div class="alert alert-danger" role="alert">
+  <strong>Veuillez corriger les points suivants :</strong>
+  <ul class="mb-0 mt-1">{% for e in erreurs %}<li>{{ e }}</li>{% endfor %}</ul>
+</div>
+{% endif %}

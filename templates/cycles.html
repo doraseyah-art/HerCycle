@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block titre %}Suivi menstruel{% endblock %}
+{% block contenu %}
+<div class="container">
+  <div class="titre-page"><h1>Suivi menstruel</h1><p>Enregistrez vos règles et retrouvez votre historique.</p></div>
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="carte" id="nouveau">
+        <h2 class="h4 mb-3">Ajouter des règles</h2>
+        {% include '_erreurs.html' %}
+        <form method="post" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3"><label class="form-label" for="dateDebut">Premier jour des règles</label>
+            <input class="form-control" type="date" id="dateDebut" name="dateDebut" max="{{ aujourdhui }}" value="{{ valeurs.get('dateDebut','') }}" required></div>
+          <div class="mb-3"><label class="form-label" for="dateFin">Dernier jour des règles <span class="text-muted fw-normal">(facultatif)</span></label>
+            <input class="form-control" type="date" id="dateFin" name="dateFin" max="{{ aujourdhui }}" value="{{ valeurs.get('dateFin','') }}">
+            <div class="form-text">Laissez vide si vos règles sont encore en cours : vous pourrez compléter plus tard.</div></div>
+          <button class="btn btn-hc w-100" type="submit">Enregistrer</button>
+        </form>
+        {% set p = analyse.prediction %}
+        {% if p %}<hr><p class="mb-0 small"><i class="bi bi-calendar-heart"></i> Prochaines règles estimées vers le <strong>{{ p.debut | date_fr }}</strong>.</p>{% endif %}
+      </div>
+    </div>
+    <div class="col-lg-8">
+      <div class="carte">
+        <div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+          <h2 class="h4 mb-0">Historique des cycles</h2>
+          <span class="etiquette">Cycle moyen : {{ analyse.moy_cycle ~ ' jours' if analyse.moy_cycle else '—' }} · Règles : {{ analyse.moy_duree ~ ' jours' if analyse.moy_duree else '—' }}</span>
+        </div>
+        {% if historique %}
+        <div class="table-responsive"><table class="table">
+          <thead><tr><th>Début</th><th>Fin</th><th>Durée des règles</th><th>Durée du cycle</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+          {% for c in historique %}
+          <tr>
+            <td>{{ c['dateDebut'] | date_fr }}</td>
+            <td>{{ c['dateFin'] | date_fr if c['dateFin'] else 'En cours' }}</td>
+            <td>{{ c['duree'] ~ ' j' if c['duree'] else '—' }}</td>
+            <td>{{ longueur_par_debut.get(c['dateDebut']) ~ ' j' if longueur_par_debut.get(c['dateDebut']) else '—' }}</td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-hc-outline btn-sm" href="{{ url_for('modifier_cycle', id_cycle=c['idCycle']) }}" aria-label="Modifier ce cycle"><i class="bi bi-pencil"></i></a>
+              <form class="d-inline" method="post" action="{{ url_for('supprimer_cycle', id_cycle=c['idCycle']) }}" data-confirmer="Voulez-vous vraiment supprimer ce cycle ?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-danger-doux btn-sm" type="submit" aria-label="Supprimer ce cycle"><i class="bi bi-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+          </tbody></table></div>
+        <a class="btn btn-hc-outline btn-sm mt-3" href="{{ url_for('exporter', quoi='cycles') }}"><i class="bi bi-download"></i> Exporter en CSV</a>
+        <p class="small text-muted mt-3 mb-0">La durée du cycle est le nombre de jours entre le début de ces règles et le début des suivantes.</p>
+        {% else %}
+        <p class="mb-0">Aucun cycle enregistré pour le moment. Utilisez le formulaire pour ajouter vos dernières règles.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

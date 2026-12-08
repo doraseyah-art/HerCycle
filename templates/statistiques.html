@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block titre %}Statistiques{% endblock %}
+{% block contenu %}
+<div class="container">
+  <div class="titre-page"><h1>Statistiques</h1><p>Des graphiques construits à partir de vos données enregistrées.</p></div>
+  <div class="row g-4 mb-1">
+    <div class="col-6 col-md-3"><div class="carte"><div class="chiffre">{{ nb_cycles }}</div><div class="etiquette">Cycles enregistrés</div></div></div>
+    <div class="col-6 col-md-3"><div class="carte"><div class="chiffre">{{ analyse.moy_cycle or '—' }}</div><div class="etiquette">Durée moyenne du cycle (jours)</div></div></div>
+    <div class="col-6 col-md-3"><div class="carte"><div class="chiffre">{{ analyse.moy_duree or '—' }}</div><div class="etiquette">Durée moyenne des règles (jours)</div></div></div>
+    <div class="col-6 col-md-3"><div class="carte"><div class="chiffre">{{ nb_symptomes }}</div><div class="etiquette">Symptômes enregistrés</div></div></div>
+  </div>
+  {% if nb_cycles == 0 and nb_symptomes == 0 %}
+  <div class="carte mt-4 text-center">
+    <p class="mb-3">Vous n'avez pas encore de données à afficher.</p>
+    <a class="btn btn-hc" href="{{ url_for('cycles') }}">Ajouter des règles</a>
+    <a class="btn btn-hc-outline" href="{{ url_for('symptomes') }}">Ajouter un symptôme</a>
+  </div>
+  {% else %}
+  <div class="row g-4 mt-0">
+    <div class="col-lg-6"><div class="carte"><h2 class="h5">Durée de chaque cycle (jours)</h2><div id="vide-longueurs" class="text-muted small d-none">Il faut au moins deux cycles enregistrés pour calculer une durée de cycle.</div><canvas id="graph-longueurs" height="220" aria-label="Graphique de la durée des cycles" role="img"></canvas></div></div>
+    <div class="col-lg-6"><div class="carte"><h2 class="h5">Durée des règles (jours)</h2><div id="vide-durees" class="text-muted small d-none">Renseignez la date de fin de vos règles pour voir leur durée.</div><canvas id="graph-durees" height="220" aria-label="Graphique de la durée des règles" role="img"></canvas></div></div>
+    <div class="col-lg-6"><div class="carte"><h2 class="h5">Symptômes les plus fréquents</h2><div id="vide-symptomes" class="text-muted small d-none">Aucun symptôme enregistré.</div><canvas id="graph-symptomes" height="220" aria-label="Graphique des symptômes fréquents" role="img"></canvas></div></div>
+    <div class="col-lg-3 col-md-6"><div class="carte"><h2 class="h5">Intensité</h2><div id="vide-intensites" class="text-muted small d-none">Aucun symptôme enregistré.</div><canvas id="graph-intensites" aria-label="Répartition des intensités" role="img"></canvas></div></div>
+    <div class="col-lg-3 col-md-6"><div class="carte"><h2 class="h5">Symptômes par mois</h2><canvas id="graph-mois" aria-label="Symptômes par mois sur six mois" role="img"></canvas></div></div>
+  </div>
+  {% endif %}
+  <div class="avertissement mt-4 small">Les statistiques sont indicatives et reposent uniquement sur les données que vous avez saisies.</div>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if nb_cycles or nb_symptomes %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/statistiques.js') }}"></script>
+{% endif %}
+{% endblock %}
